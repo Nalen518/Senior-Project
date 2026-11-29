@@ -12,7 +12,8 @@ export function AlreadyCheckedIn({
   onUpdate,
 }: AlreadyCheckedInProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
+    // Below the navbar (z-50), so home and Support stay clickable.
+    <div className="fixed inset-0 z-[45] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
         <h2 className="title-section text-ink">
           You already checked in today
