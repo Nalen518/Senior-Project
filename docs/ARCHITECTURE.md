@@ -13,7 +13,9 @@ flowchart LR
     UI --> LIB
     LIB <--> LS
   end
-  VERCEL["Vercel<br/>hosts the frontend"]
+  subgraph AWS["AWS EC2 (Sydney)"]
+    WEB["Caddy HTTPS<br/>+ Next.js server"]
+  end
   subgraph Railway["Railway"]
     API["Node.js 22 + Express 5<br/>REST API"]
   end
@@ -22,7 +24,7 @@ flowchart LR
   end
   LLM["OpenRouter<br/>pre-trained LLM, JSON only"]
 
-  VERCEL -. serves pages .-> UI
+  WEB -. serves pages .-> UI
   LIB -- "HTTPS + JSON, X-Anon-Token" --> API
   API -- "SSL, connection pooler" --> DB
   API -- "in the background, non-crisis notes only" --> LLM
@@ -30,15 +32,15 @@ flowchart LR
 
 | Part | Technology | Status |
 |------|------------|--------|
-| Frontend | Next.js + TypeScript | In `frontend/`, not deployed yet |
-| API | Node.js + Express (JavaScript) | In `backend/`, not deployed yet |
+| Frontend | Next.js + TypeScript | Deployed on AWS EC2 (29 Nov 2026) |
+| API | Node.js + Express (JavaScript) | Deployed on Railway (29 Nov 2026) |
 | Database | Supabase PostgreSQL | Created, schema, safety data and demo account loaded |
-| LLM | OpenRouter, `openai/gpt-5.6-luna` | Tested from a local backend (28 Nov 2026) |
+| LLM | OpenRouter, `openai/gpt-5.6-luna` | On in the deployed API |
 
 The browser only ever talks to the API. It never connects to the database and never holds the OpenRouter key. The types shared by both sides are in [`shared/contract.ts`](../shared/contract.ts), and the integration tests check every API response against them.
 
 ### Why these hosts
-The department Azure account was the original target and was not confirmed. Vercel, Railway and Supabase are the replacement. The app reads all settings from environment variables, so moving to Azure later needs configuration, not a rewrite.
+The frontend runs on a virtual machine (IaaS), the API on Railway (PaaS) and the database on Supabase (managed service). All run on free plans or credits. The app reads its settings from environment variables, so changing a host needs configuration, not a rewrite.
 
 ### Networking features
 - REST over HTTPS with CORS limited to the frontend address

@@ -3,8 +3,8 @@ name: CI
 # MindMeter CI/CD pipeline
 # - PRs and pushes to `Development` and `main` run lint + tests
 # - Path filters skip jobs when the relevant folder didn't change
-# - Deploys are not done here: Vercel (frontend) and Railway (backend) deploy
-#   from their own GitHub integrations. Hosting choice: docs/ARCHITECTURE.md.
+# - Deploys are not done here: Railway (backend) deploys from its own GitHub
+#   integration and the AWS EC2 frontend is updated by hand. See docs/ARCHITECTURE.md.
 
 on:
   pull_request:
