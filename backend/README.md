@@ -133,12 +133,12 @@ contains `test`.
 
 ## Deployment
 
-Not deployed yet. Planned setup:
+Current setup:
 
 - **Database (Supabase):** run `npm run db:migrate` and `npm run db:seed-safety`. Row level security is enabled by the schema.
 - **API (Railway):** root directory `backend`, start command `npm start`, deploy from `Development`. Set `NODE_ENV=production`,
   `DATABASE_URL` (Supabase session pooler string), `DB_SSL_CA` (Supabase CA certificate on one line with `\n`),
   `TRUST_PROXY=1`, `CORS_ORIGIN` (the frontend URL), and optionally `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `DEMO_ANON_TOKEN`.
-- **Frontend (Vercel):** root directory `frontend`, set `NEXT_PUBLIC_API_URL` to the Railway URL.
+- **Frontend (AWS EC2):** see [frontend/README.md](../frontend/README.md).
 
-CI (`.github/workflows/ci.yml`) only tests. Railway and Vercel deploy through their own GitHub integrations.
+CI (`.github/workflows/ci.yml`) only tests. Railway deploys through its own GitHub integration. The EC2 frontend is updated by hand.

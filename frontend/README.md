@@ -29,8 +29,14 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment (AWS EC2)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site runs on an Ubuntu 24.04 EC2 virtual machine. `next start` listens on `127.0.0.1:3000` as the systemd service `mindmeter`, and Caddy serves it over HTTPS.
+`NEXT_PUBLIC_API_URL` in `.env.local` on the VM holds the Railway API address. It is built into the app, so rebuild after changing it.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To update the site, run on the VM:
+
+```bash
+cd ~/Senior-Project && git pull --ff-only
+cd frontend && npm ci && npm run build && sudo systemctl restart mindmeter
+```

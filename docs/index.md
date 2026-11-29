@@ -38,7 +38,7 @@ Yet the support system is failing to reach those who need it. Only about 20% of 
 - **Reasons:**
   1. Alignment with mindMeter’s staged scope
      The product is planned to be developed incrementally.<br>
-     The first increment contains the core, independently usable product: daily mood check-in, secure Azure storage, personal trend dashboard, crisis-support pathway, and rule-based AI <br>
+     The first increment contains the core, independently usable product: daily mood check-in, secure cloud storage, personal trend dashboard, crisis-support pathway, and rule-based AI <br>
      The second increment adds the NLP functionality as an enhancement after the core product has been successfully implemented.
   2. Risk mitigation
      The incremental approach reduces the risk of the more technically challenging AI/NLP component. The team can also maintain a functional and demonstrable product after the first increment, even if the advanced NLP component cannot be completed within the semester.
@@ -81,7 +81,7 @@ Yet the support system is failing to reach those who need it. Only about 20% of 
   | **FR 1** | Allow a student to submit one mood check-in per day, with a mood value from 1 to 5. | Submit Check-in | S1 |
   | **FR 2** | Allow a student to attach an optional free-text note of up to 200 characters to a mood check-in. | Submit Check-in | S1 |
   | **FR-3** | Perform a crisis-keyword check on a submitted note before processing or trusting any AI output. If crisis-related keywords are detected, the system shall set `crisis_flag = true` and immediately display the full-screen support pathway. | Access Support / Crisis Path | S1 |
-  | **FR-4** | Persist each mood check-in using an anonymous `anon_user_id` and a `created_at` timestamp in the Azure-hosted data store. | Store Check-in | S1 |
+  | **FR-4** | Persist each mood check-in using an anonymous `anon_user_id` and a `created_at` timestamp in the cloud-hosted data store. | Store Check-in | S1 |
   | **FR-5** | Display the current student's mood history as a personal chart over time. | View Dashboard | S1 |
   | **FR-6** | Generate a plain-language trend insight using transparent rule-based logic, such as identifying a low average mood over the previous seven days or a specified number of consecutive low-mood days. | View Insight | S1 |
   | **FR-7** | Display relevant support or self-help resources based on the detected mood trend. In Stage 2, the system may additionally use detected note themes to improve resource matching. | View Insight / Browse Resources | S1 |
@@ -136,7 +136,7 @@ Yet the support system is failing to reach those who need it. Only about 20% of 
       <td></td><td></td><td></td><td></td><td></td><td></td>
     </tr>
     <tr>
-      <td>SP 1 : Azure Resource group + Database</td>
+      <td>SP 1 : Cloud setup + Database</td>
       <td  >x</td>
       <td  >x</td>
       <td  >x</td>
@@ -192,7 +192,7 @@ Yet the support system is failing to reach those who need it. Only about 20% of 
       <td></td><td></td><td></td><td></td><td></td>
     </tr>
     <tr>
-      <td>SP 2: Integrate + deploy Stage 1 to Azure</td>
+      <td>SP 2: Integrate + deploy Stage 1 to the cloud</td>
       <td></td><td></td><td></td><td></td><td></td>
       <td></td>
       <td  >x</td>

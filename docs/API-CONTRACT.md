@@ -33,7 +33,7 @@ Tested reference code for the frontend side is in [`docs/integration/reference-l
 | Timestamps | ISO 8601, e.g. `2026-10-19T09:15:00+07:00` or `...Z`. |
 | "Day" | A check-in day is the calendar date in **Asia/Jakarta (WIB)**, derived by the backend from `client_ts` (or its own clock). |
 | Language | **Product language is English** (team decision). `message` and resource text are display-ready English; show as given. Users may still type notes in Indonesian or English, so the crisis check and the NLP step must handle both (§5.2, §5.7). |
-| CORS | Allowed origins come from the backend `CORS_ORIGIN` env var (required in production; set it to the Vercel URL). |
+| CORS | Allowed origins come from the backend `CORS_ORIGIN` env var (required in production; set it to the frontend HTTPS address). |
 | Security headers | `helmet` is on. |
 
 ## 2. Identity (anonymous token)
