@@ -174,6 +174,33 @@ describe('MindMeter API', { skip }, () => {
     assert.equal(res.body.resources[0].title, 'Kontak krisis (uji)');
   });
 
+  const RESOURCE_KEYS = ['description', 'faculty', 'id', 'support_group', 'tags', 'title', 'url'];
+  const cards = async (token) => {
+    const res = await call('GET', '/api/insights', { token });
+    assert.equal(res.status, 200);
+    assert.deepEqual(Object.keys(res.body).sort(), ['has_enough_data', 'help', 'message', 'resources', 'themes', 'trend']);
+    for (const r of res.body.resources) assert.deepEqual(Object.keys(r).sort(), RESOURCE_KEYS);
+    return res.body.resources.map((r) => r.title);
+  };
+
+  test('FR-10 CRISIS: contacts only, never self-help', async () => {
+    assert.deepEqual(await cards(OTHER_TOKEN), ['Kontak krisis (uji)', 'Konseling UGM (uji)']);
+  });
+
+  test('FR-10 OKAY: theme-matched self-help first', async () => {
+    assert.deepEqual(await cards(TOKEN), ['Tips tidur (uji)']);
+  });
+
+  test('FR-10 LOW: two contacts, then one gentle self-help card', async () => {
+    const token = 'integration_test_token_0005';
+    const at = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toISOString();
+    const body = [2, 1, 0].map((d) => ({ mood_value: 2, note_text: 'catatan uji kurang tidur', client_ts: at(d) }));
+    const synced = await call('POST', '/api/checkins/sync', { body, token });
+    assert.ok(synced.body.every((r) => r.saved === true));
+    for (const item of synced.body) assert.equal(await waitForAnalysis(item.id), 'done');
+    assert.deepEqual(await cards(token), ['Kontak krisis (uji)', 'Konseling UGM (uji)', 'Tips tidur (uji)']);
+  });
+
   test('GET /api/resources works WITHOUT a token: support is always reachable', async () => {
     const res = await call('GET', '/api/resources', { token: null });
     assert.equal(res.status, 200);

@@ -1,9 +1,10 @@
 # MindMeter API Contract
 
-**Version:** 1.3 (29 Nov 2026)
+**Version:** 1.4 (29 Nov 2026)
 
 **Changelog**
 
+- 1.4: behaviour only, types unchanged. `GET /api/insights` `resources` now follow the CRISIS, LOW and OKAY rules in 5.5 (SRD FR-10). CRISIS never includes self-help, LOW shows at most 2 contacts plus 1 gentle self-help card, and a declining trend alone counts as LOW.
 - 1.3: records changes already in `shared/contract.ts`: `Resource.support_group` (`crisis`, `university`, `faculty`, `clinic`, `self_help`), `InsightResponse.has_enough_data`, and `saved: false` from `POST /api/checkins` when a newer check-in exists for that day. `GET /api/resources` lists faculty services again, so the Support page can group them (team agreed).
 - 1.2: adds error code `RATE_LIMITED` (`429`, header `Retry-After`) for the 60 requests per minute per IP limit (NFR-03). `GET /api/resources` is never limited. Additive.
 - 1.1: adds `Resource.faculty`, the `FacultyCode` type and `InsightResponse.help` (help card with booking options, SRD FR-17). Additive, nothing renamed or removed. `GET /api/resources` no longer lists faculty-only services.
@@ -120,15 +121,23 @@ Rules in `backend/src/logic/trendRules.js`; thresholds are named constants at th
 
 `has_enough_data` is `true` only with at least `MIN_ENTRIES` check-ins inside the 7-day window.
 
-`trend` is `"declining"` if the low streak ≥ 3 **or** delta ≤ −0.75; `"improving"` if delta ≥ +0.75; otherwise `"stable"`. `message` is a fixed English template (low streak, declining, improving, low, stable, not enough data). Support is "needed" when the streak ≥ 3 or the average ≤ 2.5; that is internal and only changes which `resources` are returned.
+`trend` is `"declining"` if the low streak ≥ 3 **or** delta ≤ −0.75; `"improving"` if delta ≥ +0.75; otherwise `"stable"`. `message` is a fixed English template (low streak, declining, improving, low, stable, not enough data). Support is "needed" when the streak ≥ 3 or the average ≤ 2.5; that is internal and affects `resources` (below) and the help card.
 
-`themes` are the **top 3** theme codes (most frequent first, ties alphabetical) from completed NLP analyses of notes in the **last 14 calendar days** (WIB, including today), per SRD FR-13. The trend itself still uses the 7-day window above. `themes` is empty while NLP is off or no analysis is `done`. The frontend then hides the themes row completely. `resources` is up to 3 items: those tagged with the user's themes, plus counselling/crisis contacts when support is needed (or the user had a crisis check-in in the last 14 days).
+`themes` are the **top 3** theme codes (most frequent first, ties alphabetical) from completed NLP analyses of notes in the **last 14 calendar days** (WIB, including today), per SRD FR-13. The trend itself still uses the 7-day window above. `themes` is empty while NLP is off or no analysis is `done`. The frontend then hides the themes row completely. `resources` is up to 3 items chosen by `backend/src/logic/suggestRules.js` (SRD FR-10). The LLM only supplies theme and sentiment labels: it never picks a resource or writes a link. The first state that applies wins:
+
+| State | When | `resources` |
+|-------|------|-------------|
+| CRISIS | Crisis check-in in the last `CRISIS_HELP_DAYS` (14) days | Crisis and counselling contacts only, whatever the themes. Never self-help |
+| LOW | Support needed, or `trend` is `declining`, or ≥ 3 notes labelled `negative` in 14 days | Up to 2 crisis or counselling contacts, then at most 1 gentle self-help resource (tagged `sleep`, `health` or `motivation`, never `exams` or `workload`). Added only when at least one theme was found, preferring one that matches. Without one: contacts only |
+| OKAY | Everything else | Self-help resources matching the themes, in the order of the themes, then matching contacts in free slots. No themes: empty |
+
+In every state: active resources only, no faculty-only services, no duplicates. Contacts are ordered primary crisis contact first, then `sort_order`, then title, so the result is always the same.
 
 `help` is the dashboard help card (Stage 3, `backend/src/logic/helpRules.js`). **The LLM never writes it.** Fixed rules pick pre-written sentences from the trend and the LLM's validated labels:
 
 | Input                                                                        | Effect                                                                              |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Crisis check-in in the last `CRISIS_HELP_DAYS` (14) days                     | `message` is the reach-out line only, crisis contacts lead `resources`              |
+| Crisis check-in in the last `CRISIS_HELP_DAYS` (14) days                     | `message` is the reach-out line only (for `resources` see the CRISIS state above)              |
 | Top theme                                                                    | `message` starts with that theme's tip (general line when there are no themes)      |
 | Support needed (trend rules) **or** ≥ 3 notes labelled `negative` in 14 days | Booking line is direct and `suggest_booking: true`                                  |
 | Otherwise                                                                    | Booking line is soft, `suggest_booking: false`                                      |

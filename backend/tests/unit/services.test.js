@@ -181,18 +181,18 @@ describe('insightService themes (FR-13)', () => {
           },
           negativeCountSince: async () => 0,
         },
-        resources: { match: async (args) => ((calls.match = args), []), bookingOptions: async () => [] },
+        resources: { dashboardCandidates: async () => [], bookingOptions: async () => [] },
       },
     });
     const res = await service.getInsight('u1');
     assert.deepEqual(calls.themes, { userId: 'u1', fromDate: '2026-09-15', limit: 3 });
-    assert.deepEqual(calls.match, { themeCodes: ['exams', 'sleep'], needsSupport: false });
     assert.deepEqual(res.themes, ['exams', 'sleep']);
   });
 });
 
 describe('insightService help card', () => {
   const booking = { id: 'r1', title: 'Ruang Cerita', description: 'D', url: 'https://x', tags: [], faculty: null };
+  const row = (id, type, tags) => ({ id, title: id, description: 'D', url: 'https://x', phone: null, type, is_primary_crisis: false, sort_order: 1, faculty: null, support_group: 'university', tags });
   const make = ({ crisis = false, negative = 0, options = [booking], themes = ['sleep'] } = {}) => {
     const calls = {};
     const service = createInsightService({
@@ -204,7 +204,10 @@ describe('insightService help card', () => {
           hasCrisisSince: async (userId, from) => ((calls.crisisFrom = from), crisis),
         },
         noteAnalyses: { recentThemeCodes: async () => themes, negativeCountSince: async () => negative },
-        resources: { match: async (args) => ((calls.match = args), []), bookingOptions: async () => options },
+        resources: {
+          dashboardCandidates: async () => [row('tips', 'self_help', ['sleep']), row('help', 'counselling', [])],
+          bookingOptions: async () => options,
+        },
       },
     });
     return { service, calls };
@@ -223,11 +226,11 @@ describe('insightService help card', () => {
     assert.match(res.help.message, /talk this through with a counsellor/);
   });
 
-  test('recent crisis check-in: reach-out message, support contacts matched, same 14-day window', async () => {
+  test('recent crisis check-in: reach-out message, contacts only, same 14-day window', async () => {
     const { service, calls } = make({ crisis: true });
     const res = await service.getInsight('u1');
     assert.match(res.help.message, /^Please reach out/);
-    assert.equal(calls.match.needsSupport, true);
+    assert.deepEqual(res.resources.map((r) => r.id), ['help']);
     assert.equal(calls.crisisFrom, '2026-09-15');
   });
 

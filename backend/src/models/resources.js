@@ -37,20 +37,10 @@ function createResources(db) {
       return rows.map(toResource);
     },
 
-    /** Resources tagged with any of the given themes, plus counselling/crisis contacts when support is needed. */
-    async match({ themeCodes, needsSupport, limit = 3 }) {
-      const { rows } = await db.query(
-        `${SELECT}
-           AND r.faculty IS NULL
-           AND (
-             r.id IN (SELECT rt2.resource_id FROM resource_themes rt2
-                        JOIN themes t2 ON t2.id = rt2.theme_id WHERE t2.code = ANY($1::text[]))
-             OR ($2 AND r.type IN ('counselling', 'crisis'))
-           )
-         GROUP BY r.id ${ORDER} LIMIT $3`,
-        [themeCodes, needsSupport, limit],
-      );
-      return rows.map(toResource);
+    /** Active UGM-wide rows for the dashboard cards. logic/suggestRules.js chooses, toResource() shapes. */
+    async dashboardCandidates() {
+      const { rows } = await db.query(`${SELECT} AND r.faculty IS NULL GROUP BY r.id`);
+      return rows;
     },
 
     /** Counselling services a student can book: UGM-wide ones and every faculty's own service. */
