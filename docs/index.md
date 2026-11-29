@@ -22,10 +22,15 @@ Faculty of Engineering, Universitas Gadjah Mada
 - **Product name:** MindMeter
 - **Product type:** Responsive web application (desktop-primary, phone-supported)
 - **Background & problem:**
-  Student burnout and stress have become the majority experience in higher education, both globally and in Indonesia. A 2024 national survey by the Indonesian Educational Psychology Association found that 71% of university students experienced burnout, with excessive academic pressure identified as the primary driver. This is echoed in wider Indonesian data, one student mental-health study found that only 19.8% of students showed healthy mental status, while 59.5% had moderate concerns and 20.6% exhibited poor mental health, and a 2025 study of Indonesian nursing students found 62.4% experienced moderate to severe burnout.
+  Many young people in Indonesia struggle with their mental health, and few of them reach a service that can help.
 
-Internationally the picture is the same: over 55% of college students report burnout, and 37% screen positive for moderate or severe depression.
-Yet the support system is failing to reach those who need it. Only about 20% of struggling students seek professional help, with roughly half held back by stigma, and many feel they lack adequate resources. Compounding this, students experiencing burnout frequently report feeling socially isolated, trapped in the belief that they alone are struggling which further discourages them from reaching out. The result is a large population of students who are stressed, unaware of their own worsening patterns, and disconnected from help.
+  - **Few people get help.** In Indonesia's first national adolescent mental health survey (ages 10 to 17), one in three had a mental health problem in the past 12 months, about 15.5 million people. Only 2.6% of those with a problem used a service ([UGM, 2022](https://ugm.ac.id/en/news/23169-burden-of-adolescent-mental-disorders-in-indonesia-results-from-indonesia-s-first-national-mental-health-survey/)).
+  - **Students feel it too.** In a 2024 survey of students aged 18 to 21, lack of sleep was the most common challenge among Indonesian students (60%), and 11% rated their mental health as bad ([GoodStats, 2025](https://data.goodstats.id/statistic/ini-dia-faktor-penyebab-gangguan-kesehatan-mental-mahasiswa-ri-aTdcE), using the Chegg Global Student Survey 2025).
+  - **Support at UGM is uneven.** UGM opened its Mental Health Service Unit (ULKM) in July 2024. In October 2024, the Dean of Psychology said that not every faculty had a mental health team or psychologist ([UGM, 2024](https://ugm.ac.id/?p=72127)).
+
+  The first survey covers teenagers, not university students. We use it to show the national gap between needing help and getting it.
+
+  This leaves two problems that software can help with. Students may not notice their own pattern until it gets worse, and they may not know which service to contact.
 
 - **Solution idea:** A private, low-friction daily mood check-in that reflects students' own trends back and keeps real UGM support one tap away. Not a diagnostic tool.
 - **Competitor analysis:** Daylio, Wysa, campus counselling services
