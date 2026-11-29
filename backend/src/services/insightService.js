@@ -2,6 +2,8 @@
 
 const { computeTrend } = require('../logic/trendRules');
 const { composeHelp } = require('../logic/helpRules');
+const { chooseResources } = require('../logic/suggestRules');
+const { toResource } = require('../models/resources');
 const { toLocalDate, addDays } = require('../logic/checkDate');
 
 const THEMES_WINDOW_DAYS = 14; // FR-13: themes from the last 14 days of notes, including today
@@ -26,13 +28,21 @@ function createInsightService({ models, config, clock = () => new Date() }) {
     async getInsight(userId) {
       const t = await trend(userId);
       const from = addDays(today(), -(THEMES_WINDOW_DAYS - 1));
-      const [themes, negativeNotes, recentCrisis, bookingOptions] = await Promise.all([
+      const [themes, negativeNotes, recentCrisis, bookingOptions, rows] = await Promise.all([
         models.noteAnalyses.recentThemeCodes(userId, from, MAX_THEMES),
         models.noteAnalyses.negativeCountSince(userId, from),
         models.checkins.hasCrisisSince(userId, addDays(today(), -(CRISIS_HELP_DAYS - 1))),
         models.resources.bookingOptions(),
+        models.resources.dashboardCandidates(),
       ]);
-      const resources = await models.resources.match({ themeCodes: themes, needsSupport: t.needsSupport || recentCrisis });
+      const resources = chooseResources({
+        recentCrisis,
+        needsSupport: t.needsSupport,
+        trend: t.trend,
+        negativeNotes,
+        themes,
+        rows,
+      }).map(toResource);
       const help = composeHelp({
         needsSupport: t.needsSupport,
         themes,
