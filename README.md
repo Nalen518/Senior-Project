@@ -6,7 +6,7 @@ MindMeter is a private self-reflection web app for students at Universitas Gadja
 
 | | |
 |---|---|
-| **Live app** | https://52-62-254-93.sslip.io |
+| **Live app** | https://mindmeter.duckdns.org/ |
 | **API health check** | https://api-production-335a1e31.up.railway.app/health |
 | **Project page** | https://nalen518.github.io/Senior-Project/ |
 | **Demo video** | _Link will be added here_ <!-- TODO: replace with the video link --> |
