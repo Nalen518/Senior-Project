@@ -33,12 +33,12 @@ Students (users) · the 3-person team · course lecturers (graders) · UGM wellb
 ## 2. Overall description
 
 ### 2.1 Context and technologies
-Client (Next.js + TypeScript, desktop-first, on Vercel) ↔ REST over HTTPS ↔ API (Node.js + Express, on Railway) ↔ PostgreSQL on Supabase. The API calls OpenRouter (LLM) server-side. This covers the three required technologies:
+Client (Next.js + TypeScript, desktop-first, on an AWS EC2 virtual machine) ↔ REST over HTTPS ↔ API (Node.js + Express, on Railway) ↔ PostgreSQL on Supabase. The API calls OpenRouter (LLM) server-side. This covers the three required technologies:
 
 | Technology | How MindMeter uses it |
 |------------|-----------------------|
 | Computer networks | REST/HTTPS client–server, CORS, rate limiting, offline queue + idempotent sync for unreliable campus wifi |
-| Cloud computing | Vercel, Railway and Supabase PostgreSQL, environment variables for secrets, health check, CI, deploy on merge |
+| Cloud computing | IaaS (AWS EC2 for the frontend), PaaS (Railway for the API), managed database (Supabase PostgreSQL), environment variables for secrets, health check, CI |
 | Artificial intelligence | Rule-based trend detection (graded baseline) + LLM sentiment/theme extraction on notes, JSON-constrained output, graceful fallback |
 
 ### 2.2 User characteristics
@@ -48,7 +48,7 @@ UGM students, mostly on phones, often on slow or intermittent wifi, possibly str
 Latest two versions of desktop Chrome, Firefox and Edge, at 1280 px wide and up (designs use a 1440 px frame). **Desktop first:** mobile browsers and phone widths (360 px) are deferred to a later phase. Pages should not break on a phone, but phone layouts are not designed or acceptance-tested in this phase.
 
 ### 2.4 Constraints
-- One-semester timeline, 3 beginners. Hosting is Vercel, Railway and Supabase because the department Azure account was not confirmed (DR-10).
+- One-semester timeline, 3 beginners. Hosting is AWS EC2, Railway and Supabase on free plans (DR-10).
 - Must never claim clinical function; must route to real human support.
 - No PII collected. Never train a model; use a pre-trained LLM via API.
 - Free or low-tier hosting and OpenRouter budget.
@@ -72,12 +72,12 @@ flowchart LR
     UI --> LIB
     LIB <--> LS
   end
-  VERCEL["Vercel<br/>hosts the frontend"]
+  WEB["AWS EC2 (Sydney)<br/>Caddy HTTPS + Next.js"]
   API["Railway<br/>Node.js 22 + Express 5"]
   DB[("Supabase PostgreSQL<br/>8 tables, SSL, RLS")]
   LLM["OpenRouter<br/>LLM, JSON only"]
   C["shared/contract.ts<br/>types for all 5 endpoints"]
-  VERCEL -. serves pages .-> UI
+  WEB -. serves pages .-> UI
   LIB -- "HTTPS + JSON, X-Anon-Token" --> API
   API --> DB
   API -- "async, non-crisis notes only" --> LLM
@@ -114,16 +114,16 @@ flowchart LR
 
 | Side | Setting | Local | Hosted |
 |------|---------|-------|-------|
-| Frontend | `NEXT_PUBLIC_API_URL` (baked in at build time) | `http://localhost:3000` | the Railway API URL, set in Vercel |
+| Frontend | `NEXT_PUBLIC_API_URL` (baked in at build time) | `http://localhost:3000` | the Railway API URL, in `.env.local` on the VM |
 | Frontend | Dev port | `3001` (`next dev -p 3001`, avoids a clash with the API on 3000) | not used |
-| Frontend | Hosting | `npm run dev` | Vercel, root directory `frontend` |
+| Frontend | Hosting | `npm run dev` | AWS EC2, Ubuntu 24.04. `next start` as a systemd service behind Caddy (HTTPS). Updated by hand: pull, build, restart |
 | Backend | `PORT`, `TRUST_PROXY` | `3000`, empty | set by Railway, `TRUST_PROXY=1`, health check `GET /health` |
-| Backend | `CORS_ORIGIN` | `http://localhost:3001` | the Vercel URL (required in production) |
+| Backend | `CORS_ORIGIN` | `http://localhost:3001` | the HTTPS address of the EC2 site (required in production) |
 | Backend | `DATABASE_URL`, `DB_SSL`, `DB_SSL_CA` | local PostgreSQL, `false`, empty | Supabase pooler string, `true`, Supabase CA certificate |
 | Backend | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | empty (NLP off) | set in Stage 2, never in the frontend |
 | Backend | `DEMO_ANON_TOKEN` | any 16+ character token | same value, pasted into `localStorage` for the demo |
 
-Secrets live only in Railway variables, Vercel settings and GitHub secrets, never in Git (template: `backend/.env.example`). CI on every pull request: backend ESLint, dependency audit and tests on a real PostgreSQL including the contract check, and frontend ESLint and `next build`. Jobs run when `backend/**`, `frontend/**`, `shared/**` or the workflow change.
+Secrets live only in Railway variables and GitHub secrets, never in Git (template: `backend/.env.example`). CI on every pull request: backend ESLint, dependency audit and tests on a real PostgreSQL including the contract check, and frontend ESLint and `next build`. Jobs run when `backend/**`, `frontend/**`, `shared/**` or the workflow change.
 
 ## 3. Functional requirements
 
@@ -197,7 +197,7 @@ Won't (this PoC): login, reminders (schema columns exist, no sending), campus ag
 |----------------------|--------------------------|--------------|
 | Problem/solution (10%) | Student wellbeing problem, privacy-first low-friction solution, B2B-to-university narrative | §1, FR-01, FR-07, FR-15 |
 | Networking (20%) | REST/HTTPS contract, CORS, rate limit, offline queue + idempotent sync, latency evidence | FR-11, NFR-01, NFR-03, API-CONTRACT §1, §5.3 |
-| Cloud (20%) | Vercel, Railway and Supabase, health check, secrets, CI, seeded demo | NFR-02, NFR-03, NFR-10, FR-14 |
+| Cloud (20%) | AWS EC2 (IaaS), Railway (PaaS) and Supabase (managed database), health check, secrets, CI, seeded demo | NFR-02, NFR-03, NFR-10, FR-14 |
 | AI (20%) | Rule-based trends (baseline) + LLM themes with validation and fallback + guardrailed help card (LLM labels in, pre-written text out) | FR-09, FR-12, FR-13, FR-17 |
 | Smooth demo (5%) | Demo account, rehearsed script, offline demo, health pre-flight | FR-14, PROJECT-PLAN W8 |
 | Process (50%: Git docs 20%, quizzes 20%) | PR rules, weekly milestones, tags, issue history | PR-RULES, PROJECT-PLAN |
@@ -256,8 +256,8 @@ Pros: compile-time contract matching, good mobile performance, one language acro
 **DR-08 Git flow: trunk-based rules (PR-RULES §1–§14) plus NIU personal branches and a `dev` branch (§15)**
 Pros: keeps the team's existing habit of working on a personal NIU branch; `dev` is the single integration branch and `main` is a clean final snapshot reached by one merge at the end; weekly progress is tagged on `dev`; squash keeps one commit per issue. Cons: long-lived personal branches can produce phantom conflicts or bloated PRs; `main` is deliberately unprotected (team decision), so only team discipline keeps it untouched until the final merge; GitHub only auto-closes issues on the default branch. Mitigations (sync-before-work, freeze rule, sync-after-merge, `dev` as default branch, merge-commit final merge) are in PR-RULES §15.4–§15.5. Fallback if it hurts by Week 4: task branches straight into `dev`.
 
-**DR-10 Hosting: Vercel, Railway and Supabase instead of Azure**
-Decision (23 Nov 2026): the frontend is hosted on Vercel, the Express API on Railway and PostgreSQL on Supabase, because the department Azure account was not confirmed. Pros: free tiers, deploy from GitHub, no code rewrite since all settings are environment variables. Cons: three dashboards instead of one, free tiers can pause, and the original plan to use the department account is not met. Mitigation: wake services before demos, keep the app portable so it can move to Azure if the account arrives.
+**DR-10 Hosting: AWS EC2, Railway and Supabase**
+Decision (29 Nov 2026): the frontend runs on an AWS EC2 virtual machine (IaaS, Sydney region) behind Caddy for HTTPS, the Express API on Railway (PaaS) and PostgreSQL on Supabase. The AWS Free plan credit pays for the VM. Pros: covers IaaS, PaaS and a managed database, and all settings are environment variables so hosts can change without a rewrite. Cons: three dashboards, the frontend is updated by hand, and the VM uses credit while it runs. Mitigation: check the site and `/health` before demos, and terminate the VM and release its IP after grading.
 
 ## 12. Open items
 

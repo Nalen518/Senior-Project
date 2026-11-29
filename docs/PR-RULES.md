@@ -29,7 +29,7 @@ feat/be-12-checkin-endpoint
 feat/fe-21-mood-picker
 fix/be-33-sync-duplicate-checkins
 docs/all-04-api-contract-v1
-chore/infra-02-azure-app-service
+chore/infra-02-aws-ec2
 contract/all-07-add-days-query
 ```
 
@@ -70,14 +70,14 @@ Examples: `feat(be): add POST /api/checkins with upsert per day`, `fix(fe): keep
 
 | PR touches | Author | Required reviewer(s) |
 |------------|--------|----------------------|
-| Backend / DB / Azure | Nalen | Christania (reads for contract match and clarity) |
+| Backend / DB / Cloud | Nalen | Christania (reads for contract match and clarity) |
 | Frontend | Christania | Nalen (API usage, error handling) |
 | UI design assets, tokens, copy | Arya | Christania (feasibility) |
 | **API contract / shared types** (`contract-change`) | anyone | **Nalen AND Christania**, plus Arya if user-facing copy changes |
 | **Crisis keywords, crisis logic, resource contacts** (`safety`) | anyone | **All other two members** (2 approvals) |
 | Docs only | anyone | any one other member |
 
-Pros / cons of mandatory cross-review: it catches contract drift early and spreads knowledge (the bus-factor on Azure/backend is Nalen alone otherwise), but it costs time and a non-expert reviewer may rubber-stamp. Mitigation: reviewer must answer the three checklist questions in §12, not just click Approve.
+Pros / cons of mandatory cross-review: it catches contract drift early and spreads knowledge (the bus-factor on cloud/backend is Nalen alone otherwise), but it costs time and a non-expert reviewer may rubber-stamp. Mitigation: reviewer must answer the three checklist questions in §12, not just click Approve.
 
 Review etiquette: comment on the code, not the person; label comments `nit:` (optional) vs `blocking:`; the author resolves threads.
 
@@ -118,7 +118,7 @@ The contract (`docs/API-CONTRACT.md`, `shared/contract.ts`) is frozen at v1.0. T
 
 ## 9. Safety & security rules (non-negotiable)
 
-- **Never commit** `.env`, API keys (OpenRouter), DB connection strings, tokens. Use `.env.example` with fake values; real values live in the host settings (Railway, Vercel) (and GitHub Actions secrets for CI).
+- **Never commit** `.env`, API keys (OpenRouter), DB connection strings, tokens. Use `.env.example` with fake values; real values live in the host settings (Railway, the EC2 VM) (and GitHub Actions secrets for CI).
 - **Never log** `note_text`, `X-Anon-Token`, or the token hash. Log request id, route, status, latency only.
 - **Never put real student notes** in tests, seeds, screenshots or issues. Use invented examples.
 - Crisis keyword list and resource contacts are `safety`-labelled changes (2 approvals) and contacts must be verified against the official source (link in the PR).
@@ -199,7 +199,7 @@ Closes #
 
 1. Acceptance criteria met and demonstrated (screenshot, curl, or test).
 2. PR reviewed, CI green, squash-merged into `dev` (see §15). `main` only receives the final merge.
-3. Deployed to Azure staging/production **if** it affects the running app, and smoke-tested.
+3. Deployed to the live environment **if** it affects the running app, and smoke-tested.
 4. Docs updated. Issue closed automatically by `Closes #n`.
 5. Works at desktop width with the support entry visible (FE) / never logs notes (BE).
 
@@ -334,7 +334,7 @@ git push origin --delete 536801-feat-13-sync-endpoint
 3. Tag `final` on `main`: `git fetch origin && git tag -a final origin/main -m "Final submission" && git push origin final`.
 4. If a P0 bug is found afterwards (W9 buffer): fix through your NIU branch → `dev`, then repeat steps 2–3 with a new tag (`final-1`).
 
-**Deployment:** because `main` stays untouched until the end, the live app deploys from **`dev`** throughout the project. After the final merge, point the deployment at `main` (or leave it on `dev` if it is identical). An Azure staging slot is optional (needs a tier that supports slots; verify with the department account).
+**Deployment:** because `main` stays untouched until the end, the live app deploys from **`dev`** throughout the project. After the final merge, point the deployment at `main` (or leave it on `dev` if it is identical). There is no separate staging environment.
 
 ## 15.7 Settings
 
@@ -364,7 +364,7 @@ Pull request merge methods (Settings → General): enable **squash** (used for N
 | Block deletion | n/a | ✅ | n/a |
 | Auto-delete head branches | n/a | n/a | **off** (NIU branches live on; delete sub-branches by hand) |
 
-CI (§7) runs on every pull request and on pushes to `dev` and `main` (see `.github/workflows/ci.yml`); it does not run on plain pushes to NIU branches, so open the PR early to get CI feedback. The `deploy-azure` job should trigger on push to `dev` (PROJECT-PLAN MM-103). `CODEOWNERS`: `backend/` and `.github/` → Nalen; `frontend/` → Christania; design docs/assets → Arya; `shared/` and `docs/API-*.md` → Nalen + Christania.
+CI (§7) runs on every pull request and on pushes to `dev` and `main` (see `.github/workflows/ci.yml`); it does not run on plain pushes to NIU branches, so open the PR early to get CI feedback. CI does not deploy (PROJECT-PLAN MM-103). `CODEOWNERS`: `backend/` and `.github/` → Nalen; `frontend/` → Christania; design docs/assets → Arya; `shared/` and `docs/API-*.md` → Nalen + Christania.
 
 ## 15.8 Pros and cons of this addendum
 

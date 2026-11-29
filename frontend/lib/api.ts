@@ -8,7 +8,7 @@ import type {
 } from '../../shared/contract';
 import { getAnonToken } from './anonToken';
 
-// Set in frontend/.env.local (local) and in the Vercel project settings (hosted).
+// Set in frontend/.env.local (local) and in .env.local on the EC2 VM (hosted).
 // Read inside a function so tests can change it; Next.js still inlines it at build time.
 // || not ??: an empty NEXT_PUBLIC_API_URL= line must fall back too, or the app calls itself.
 const baseUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
