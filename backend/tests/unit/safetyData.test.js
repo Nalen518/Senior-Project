@@ -73,11 +73,19 @@ describe('validateResources', () => {
     assert.match(errors.join(), /at most one/);
   });
 
-  test('every contact in backend/data is verified and valid, with exactly one primary crisis contact', () => {
+  test('every entry in backend/data is verified and valid, with exactly one primary crisis contact', () => {
     const res = validateResources(require('../../data/resources.json'), ['sleep', 'workload', 'exams', 'isolation', 'relationships', 'finance', 'health', 'motivation']);
     assert.deepEqual(res.errors, []);
-    assert.equal(res.resources.length, 18);
+    assert.equal(res.resources.length, 29); // 18 contacts and 11 study and self-help links
     assert.equal(res.resources.filter((r) => r.is_primary_crisis).length, 1);
+    const links = res.resources.filter((r) => r.type === 'self_help');
+    assert.equal(links.length, 11);
+    for (const r of links) {
+      assert.equal(r.support_group, 'self_help', r.title);
+      assert.equal(r.faculty, null, r.title);
+      assert.equal(r.is_primary_crisis, false, r.title);
+      assert.ok(r.tags.length > 0 && r.url.startsWith('http'), r.title);
+    }
   });
 });
 

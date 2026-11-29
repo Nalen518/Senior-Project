@@ -105,3 +105,30 @@ describe('every state', () => {
     assert.deepEqual(pick({ themes: ['sleep'], rows: [clinic, tagged, sleepTips] }), ['Sleep tips', 'MHERL', 'Clinic']);
   });
 });
+
+describe('the approved links in data/resources.json (FR-10)', () => {
+  const { validateResources } = require('../../scripts/lib/safetyData');
+  const themes = ['sleep', 'workload', 'exams', 'isolation', 'relationships', 'finance', 'health', 'motivation'];
+  const rows = validateResources(require('../../data/resources.json'), themes).resources.map((r) => ({ ...r, id: r.title }));
+  const run = (input) => chooseResources({ ...base, rows, ...input });
+
+  test('CRISIS never shows a link', () => {
+    assert.ok(run({ recentCrisis: true, themes }).every((r) => r.type !== 'self_help'));
+  });
+
+  test('LOW only ever shows a gentle link, and the WHO guide is the default', () => {
+    for (const theme of themes) {
+      const link = run({ needsSupport: true, themes: [theme] }).find((r) => r.type === 'self_help');
+      assert.ok(link.tags.every((tag) => tag !== 'exams' && tag !== 'workload'), `${theme}: ${link.title}`);
+    }
+    assert.equal(run({ needsSupport: true, themes: ['exams'] }).at(-1).title, 'Doing What Matters in Times of Stress');
+  });
+
+  test('OKAY has a link for exams, workload, sleep, motivation and finance', () => {
+    for (const theme of ['exams', 'workload', 'sleep', 'motivation', 'finance']) {
+      const [first] = run({ themes: [theme] });
+      assert.equal(first.type, 'self_help', theme);
+      assert.ok(first.tags.includes(theme), theme);
+    }
+  });
+});
