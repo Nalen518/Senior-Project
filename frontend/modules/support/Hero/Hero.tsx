@@ -9,6 +9,30 @@ import type { FacultyCode } from "../../../../shared/contract";
 
 type Resource = Awaited<ReturnType<typeof api.getResources>>[number];
 
+function ResourceCard({ resource }: { resource: Resource }) {
+  const isPhoneLink = resource.url.startsWith("tel:");
+  const actionLabel = isPhoneLink ? "Call" : "Open";
+
+  return (
+    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-tint p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h3 className="title-section">{resource.title}</h3>
+        <p className="mt-1 text-sm text-muted">{resource.description}</p>
+      </div>
+
+      <a
+        href={resource.url}
+        target={isPhoneLink ? undefined : "_blank"}
+        rel={isPhoneLink ? undefined : "noopener noreferrer"}
+        aria-label={`${actionLabel} ${resource.title}`}
+        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-btn bg-accent px-5 py-2 text-center text-base font-bold text-ink transition-colors hover:bg-accent-hover"
+      >
+        {actionLabel}
+      </a>
+    </article>
+  );
+}
+
 export const Hero = () => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,6 +53,10 @@ export const Hero = () => {
 
   const crisisResources = resources.filter(
     (resource) => resource.support_group === "crisis",
+  );
+
+  const selfHelpResources = resources.filter(
+    (resource) => resource.support_group === "self_help",
   );
 
   const scope = useRef<HTMLElement>(null);
@@ -303,40 +331,30 @@ export const Hero = () => {
                       {groupResources.length === 0 ? (
                         <p className="text-sm text-muted">{empty}</p>
                       ) : (
-                        groupResources.map((resource) => {
-                          const isPhoneLink = resource.url.startsWith("tel:");
-
-                          return (
-                            <article
-                              key={resource.id}
-                              className="flex flex-col gap-3 rounded-2xl border border-line bg-tint p-6 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                              <div>
-                                <h3 className="title-section">
-                                  {resource.title}
-                                </h3>
-
-                                <p className="mt-1 text-sm text-muted">
-                                  {resource.description}
-                                </p>
-                              </div>
-
-                              <a
-                                href={resource.url}
-                                target={isPhoneLink ? undefined : "_blank"}
-                                rel={isPhoneLink ? undefined : "noreferrer"}
-                                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-btn bg-accent px-5 py-2 text-center text-base font-bold text-ink transition-colors hover:bg-accent-hover"
-                              >
-                                {isPhoneLink ? "Call" : "Open"}
-                              </a>
-                            </article>
-                          );
-                        })
+                        groupResources.map((resource) => (
+                          <ResourceCard key={resource.id} resource={resource} />
+                        ))
                       )}
                     </div>
                   </details>
                 );
               })}
+            </section>
+          )}
+
+          {/* After the people who can help. Hidden until approved links exist. */}
+          {selfHelpResources.length > 0 && (
+            <section className="mt-8">
+              <h2 className="title-section">Study and self-help</h2>
+              <p className="mt-1 text-sm text-muted">
+                Optional resources to explore at your own pace.
+              </p>
+
+              <div className="mt-3 space-y-3">
+                {selfHelpResources.map((resource) => (
+                  <ResourceCard key={resource.id} resource={resource} />
+                ))}
+              </div>
             </section>
           )}
 
