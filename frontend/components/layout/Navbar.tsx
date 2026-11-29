@@ -13,9 +13,13 @@ export const Navbar = () => {
       <div className="relative bg-primary px-7">
         <div className="flex items-center justify-between px-8 py-3">
           <div className="flex items-center space-x-8">
-            <span className="font-serif text-[26px] font-semibold text-white">
+            <Link
+              href="/"
+              aria-label="MindMeter home"
+              className="inline-flex min-h-11 items-center rounded-btn font-serif text-[26px] font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
               MindMeter
-            </span>
+            </Link>
 
             <div className="flex items-center space-x-2">
               {navLinks.map((link) => {
