@@ -111,7 +111,7 @@ Explainable rules on the last 7 days:
 | Change between the two halves of the window of 0.75 or more | Declining or improving |
 
 ### 3.3 LLM labels (`services/nlpService.js`)
-The note is sent alone, with no user id, to a pre-trained model through OpenRouter. The prompt asks for JSON only and says the note is data, not instructions. The model returns a sentiment (positive, neutral, negative), a confidence score and up to 3 themes from a fixed list of 8: sleep, workload, exams, isolation, relationships, finance, health, motivation.
+The note is sent alone, with no user id, to a pre-trained model through OpenRouter. The prompt asks for JSON only, says the note is data, not instructions, and tells the model not to guess a theme when the note names no topic. The model returns a sentiment (positive, neutral, negative), a confidence score and up to 3 themes from a fixed list of 8: sleep, workload, exams, isolation, relationships, finance, health, motivation.
 
 It runs after the response is sent, with temperature 0 and a 15 second timeout, so a slow model never delays a check-in.
 
@@ -157,6 +157,8 @@ The API returns the help card. The dashboard does not show it yet.
 | Indonesian | 10 | 0 | 100% | 92% | 100% | 2588 | 3008 |
 
 Repeated the same day with zero data retention switched on: 0 failed, the same accuracy figures, median 1697 ms, max 5811 ms.
+
+**29 November 2026, after telling the model not to guess:** a vague note such as "Heavy day" had been labelled `workload`. With the new instruction, four vague notes (English and Indonesian) got no theme in 12 of 12 tries, and clear notes about a task or an exam kept their theme. Three runs of the 20 notes: 0 failed, sentiment 100%, theme recall 84% to 88%, precision 88% to 95%. The model's labels vary a little between runs. The table and the misses below describe the 28 November run.
 
 Recall is the share of expected themes the model found. Precision is the share of its themes that were expected. The misses: "health" was not tagged for a note about a walk (English and Indonesian), "workload" was not tagged for a note about being alone in a group project, and "motivation" was added to a note about lack of sleep.
 
