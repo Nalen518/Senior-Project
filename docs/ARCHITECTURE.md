@@ -138,7 +138,7 @@ The LLM never writes text a student sees. Fixed rules pick pre-written sentences
 
 The booking list includes UGM-wide and faculty counselling services. The faculty is chosen in the browser and never sent to the API.
 
-The API returns the help card. The dashboard does not show it yet.
+The API returns the help card, and the dashboard shows it.
 
 ### 3.6 Evidence
 | Claim | Test |
