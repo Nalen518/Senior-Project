@@ -9,7 +9,7 @@ MindMeter is a private self-reflection web app for students at Universitas Gadja
 | **Live app** | https://mindmeter.duckdns.org/ |
 | **API health check** | https://api-production-335a1e31.up.railway.app/health |
 | **Project page** | https://nalen518.github.io/Senior-Project/ |
-| **Demo video** | _Link will be added here_ <!-- TODO: replace with the video link --> |
+| **Demo video** | https://youtu.be/QSjniRG3MDo|
 
 Senior Project, Department of Electrical and Information Engineering (DTETI), Faculty of Engineering, Universitas Gadjah Mada. Group: **Blind leading the blind**.
 
