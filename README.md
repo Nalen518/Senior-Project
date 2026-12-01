@@ -6,10 +6,10 @@ MindMeter is a private self-reflection web app for students at Universitas Gadja
 
 | | |
 |---|---|
-| **Live app** | https://52-62-254-93.sslip.io |
+| **Live app** | https://mindmeter.duckdns.org/ |
 | **API health check** | https://api-production-335a1e31.up.railway.app/health |
 | **Project page** | https://nalen518.github.io/Senior-Project/ |
-| **Demo video** | _Link will be added here_ <!-- TODO: replace with the video link --> |
+| **Demo video** | https://youtu.be/QSjniRG3MDo|
 
 Senior Project, Department of Electrical and Information Engineering (DTETI), Faculty of Engineering, Universitas Gadjah Mada. Group: **Blind leading the blind**.
 
@@ -111,7 +111,7 @@ You only need a desktop browser and about 5 minutes. There is nothing to install
 
 A new user has no history, and the app needs 3 check-ins within 7 days to show a trend. This step adds seven invented past days using the app's own offline sync.
 
-1. Open the [live app](https://52-62-254-93.sslip.io) and close the welcome message.
+1. Open the [live app](https://mindmeter.duckdns.org) and close the welcome message.
 2. Press `F12` and open the **Console** tab.
 3. Paste this code and press Enter. If the browser blocks pasting, follow the instruction it shows first.
 
@@ -253,7 +253,7 @@ flowchart LR
 
 ### Demo video
 
-_The link will be added here._ <!-- TODO: replace with the video link -->
+Watch the demo on YouTube: https://youtu.be/QSjniRG3MDo
 
 ## 8. License
 
